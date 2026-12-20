@@ -1,4 +1,4 @@
-# 二次元
+# anime
 DOMAIN-SUFFIX,media.nijigem.by
 DOMAIN-SUFFIX,embyplus.org
 DOMAIN-SUFFIX,v2.embyplus.org
@@ -8,7 +8,7 @@ DOMAIN-SUFFIX,ciallo.party
 DOMAIN-SUFFIX,yuanshen.help
 DOMAIN-SUFFIX,gaydnow.com
 
-# SNTPEmby 影院
+# Emby
 IP-CIDR,83.147.61.152/32,no-resolve'
 IP-CIDR,104.160.170.190/32,no-resolve'
 DOMAIN,preus.cn2gias.uk

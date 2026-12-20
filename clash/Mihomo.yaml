@@ -1,6 +1,6 @@
 # >> 订阅配置
 proxy-providers:
-  订阅1:
+  proxy1:
     type: http
     interval: 86400
     path: ./proxy_provider/Providers1.yaml
@@ -11,23 +11,9 @@ proxy-providers:
     proxy: 🎯 Direct
     url: "订阅链接1"
     override:
-      # additional-prefix: "[机场名称1]"
       skip-cert-verify: true
       udp: true
-  # 订阅2:
-  #   type: http
-  #   interval: 86400
-  #   path: ./proxy_provider/Providers2.yaml
-  #   health-check:
-  #     enable: true
-  #     url: http://cp.cloudflare.com
-  #     interval: 300
-  #   proxy: 🎯 Direct
-  #   url: "订阅链接2"
-  #   override:
-  #     # additional-prefix: "[机场名称2]"
-  #     skip-cert-verify: true
-  #     udp: true
+
 
 # 全局配置
 mixed-port: 7890
@@ -54,32 +40,32 @@ profile:
   store-fake-ip: true
 
 # GEOIP 数据库
-geodata-mode: false
+geodata-mode: true
 geo-auto-update: true
 geo-update-interval: 24
 geox-url:
-  mmdb: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb"
+  geoip: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat"
+  geosite: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat"
 
 # DNS配置
 dns:
   enable: true
-  prefer-h3: true
+  # 不能和 respect-rules 同时使用
+  prefer-h3: false
+  respect-rules: true
   ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
-  # fake-ip-range6: fdfe:dcba:9876::1/64
   fake-ip-filter:
+    - +.lan
     - +.m2m
-    - injections.adguard.org
-    - local.adguard.org
     - +.bogon
     - +.local
-    - +.lan
     - +.internal
+    - +.home.arpa
     - +.localdomain
-    - home.arpa
-    - 127.0.0.1.sslip.io
-    - 127.atlas.skk.moe
+    - local.adguard.org
+    - injections.adguard.org
     - dns.msftncsi.com
     - "*.srv.nintendo.net"
     - "*.stun.playstation.net"
@@ -89,14 +75,7 @@ dns:
     - "*.stun.twilio.com"
     - stun.syncthing.net
     - stun.*
-    - 127.*.*.*.sslip.io
-    - 127-*-*-*.sslip.io
-    - "*.127.*.*.*.sslip.io"
-    - "*-127-*-*-*.sslip.io"
-    - 127.*.*.*.nip.io
-    - 127-*-*-*.nip.io
-    - "*.127.*.*.*.nip.io"
-    - "*-127-*-*-*.nip.io"
+    - lancache.steamcontent.com
   nameserver:
     # 公司等公共场合下，不建议使用system
     # - system
@@ -105,6 +84,33 @@ dns:
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
+  nameserver-policy:
+    dns.alidns.com: quic://223.5.5.5:853
+    dot.pub: 119.29.29.29
+    doh.pub: 119.29.29.29
+    dns.pub: 119.29.29.29
+    doh.360.cn: 101.198.198.198
+    rule-set:mihomo_nameserver_policy_alibaba: https://dns.alidns.com/dns-query
+    rule-set:mihomo_nameserver_policy_tencent: https://doh.pub/dns-query
+    rule-set:mihomo_nameserver_policy_bilibili: https://doh.pub/dns-query
+    rule-set:mihomo_nameserver_policy_xiaomi: https://doh.pub/dns-query
+    rule-set:mihomo_nameserver_policy_bytedance: 180.184.2.2
+    rule-set:mihomo_nameserver_policy_baidu: 180.76.76.76
+    rule-set:mihomo_nameserver_policy_qihoo360: https://doh.360.cn/dns-query
+    rule-set:mihomo_nameserver_policy_hotspot_captive_portal: system
+    "*.m2m": system
+    injections.adguard.org: system
+    local.adguard.org: system
+    "*.bogon": system
+    rule-set:mihomo_nameserver_policy_lan_without_real_ip: system
+    rule-set:mihomo_nameserver_policy_lan_with_realip: system
+hosts:
+  dns.alidns.com:
+    - 223.5.5.5
+    - 223.6.6.6
+    - 2400:3200:baba::1
+    - 2400:3200::1
+  cdn.jsdelivr.net: testingcf.jsdelivr.net
 
 # 域名嗅探
 sniffer:
@@ -124,7 +130,7 @@ sniffer:
 # Tunnel配置
 tun:
   enable: true
-  stack: system
+  stack: mixed
   auto-route: true
   auto-redirect: true
   auto-detect-interface: true
@@ -140,8 +146,7 @@ proxies:
   udp: true
 
 # 策略组锚点
-pr1: &pr1 {type: select, proxies: [🪁 Nodes, 🇭🇰 Hong Kong, 🇸🇬 Singapore, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇺🇸 USA, 💠 Backup, 🇺🇳 Others, ✋ Manual, 🎯 Direct]}
-pr2: &pr2 {type: select, proxies: [🎯 Direct, 🪁 Nodes, 🇭🇰 Hong Kong, 🇸🇬 Singapore, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇺🇸 USA, 💠 Backup, 🇺🇳 Others, ✋ Manual]}
+CommonSelect: &CommonSelect {type: select, proxies: [🪁 Nodes, 🇭🇰 Hong Kong, 🇸🇬 Singapore, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇺🇸 USA, 💠 Backup, 🇺🇳 Others, ✋ Manual, 🎯 Direct]}
 
 # 代理组锚点
 UrlTest: &UrlTest {type: url-test, interval: 300, tolerance: 20, url: 'http://cp.cloudflare.com', disable-udp: false, timeout: 2000, max-failed-times: 3, lazy: true, include-all-providers: true}
@@ -151,29 +156,29 @@ LoadBalance: &LoadBalance {type: load-balance, interval: 300, lazy: true, url: '
 # 策略组
 proxy-groups:
   - {name: 🪁 Nodes, type: select, proxies: [🔍︎ Auto, 🇭🇰 Hong Kong, 🇸🇬 Singapore, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇺🇸 USA, 🇺🇳 Others, 💠 Backup, ✋ Manual, 🎯 Direct]}
-  - {name: 🔍︎ Auto, <<: *UrlTest, proxies: [🇭🇰 Hong Kong, 🇸🇬 Singapore, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇺🇸 USA, 💠 Backup, ✋ Manual]}
-  - {name: 💾 Download, <<: *pr1}
-  - {name: 💬 Telegram, <<: *pr1}
+  - {name: 🔍︎ Auto, <<: *UrlTest, include-all-providers: false, proxies: [🇭🇰 Hong Kong, 🇸🇬 Singapore, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇺🇸 USA, 💠 Backup, ✋ Manual]}
+  - {name: 💾 Download, <<: *CommonSelect}
+  - {name: 💬 Telegram, <<: *CommonSelect, default-selected: 🇸🇬 Singapore}
   - {name: 🎼 Spotify, type: select, proxies: [🪁 Nodes, 🇭🇰 Hong Kong, 🇸🇬 Singapore, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇺🇸 USA, 🇹🇷 Turkey, 💠 Backup, 🇺🇳 Others, ✋ Manual, 🎯 Direct]}
   - {name: 🎮 Gaming, type: select, proxies: [🪁 Nodes, 🇭🇰 Hong Kong, 🇸🇬 Singapore, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇺🇸 USA, 🇹🇷 Turkey, 💠 Backup, 🇺🇳 Others, ✋ Manual, 🎯 Direct]}
-  - {name: 📹 Global Media, <<: *pr1}
-  - {name: 📹 HK&TW Media, <<: *pr2}
-  - {name: 🎥 Emby, <<: *pr2}
-  - {name: 🤖 AIGC, type: select, proxies: [🇺🇸 USA, 🇭🇰 Hong Kong, 🇨🇳 Taiwan, 🇯🇵 Japan, 🇪🇺 Europe, 🇺🇳 Others, 🪁 Nodes, ✋ Manual, 🎯 Direct]}
-  - {name: 💾 Microsoft, <<: *pr2}
-  - {name: 🍎 Apple, <<: *pr2}
-  - {name: 🐟 Fallback, <<: *pr1}
+  - {name: 📹 HK&TW Media, <<: *CommonSelect, default-selected: 🎯 Direct}
+  - {name: 📹 Global Media, <<: *CommonSelect}
+  - {name: 🎥 Emby, <<: *CommonSelect, default-selected: 🎯 Direct}
+  - {name: 🤖 AIGC, <<: *CommonSelect, default-selected: 🇺🇸 USA}
+  - {name: 💾 Microsoft, <<: *CommonSelect, default-selected: 🎯 Direct}
+  - {name: 🍎 Apple, <<: *CommonSelect, default-selected: 🎯 Direct}
+  - {name: 🐟 Fallback, <<: *CommonSelect}
 
   - {name: ✋ Manual, type: select, include-all: true}
-  - {name: 🇭🇰 Hong Kong, <<: *UrlTest, filter: "(?i)^(?!.*备用)(?!.*(x0\\.01|x0\\.8)).*(🇭🇰|港|\\bHK\\b|\\bHKG\\b|Hong)"}
-  - {name: 🇸🇬 Singapore, <<: *UrlTest, filter: "(?i)^(?!.*(x0\\.01|x0\\.8)).*(🇸🇬|新加坡|\\bSG\\b|Singapore)"}
-  - {name: 🇨🇳 Taiwan, <<: *UrlTest, filter: "(?i)^(?!.*(x0\\.01|x0\\.8)).*(🇨🇳|台|\\bTW\\b|Taiwan)"}
-  - {name: 🇯🇵 Japan, <<: *UrlTest, filter: "(?i)^(?!.*(x0\\.01|x0\\.8)).*(🇯🇵|日本|\\bJP\\b|Japan)"}
-  - {name: 🇺🇸 USA, <<: *UrlTest, filter: "(?i)^(?!.*(x0\\.01|x0\\.8)).*(🇺🇸|美|\\bUSA?\\b|United\\sStates)"}
-  - {name: 🇰🇷 Korea, <<: *UrlTest, filter: "(?i).*(🇰🇷|韩国|\\bKR\\b|Korea)"}
-  - {name: 🇪🇺 Europe, type: select, include-all: true, filter: "(?i).*(🇩🇪|德国|\\bDE\\b|Germany|🇫🇷|法国|\\bFR\\b|France|🇮🇹|意大利|\\bIT\\b|Italy|🇪🇸|西班牙|\\bES\\b|Spain|🇬🇧|英国|\\bUK\\b|United\\sKingdom)"}
-  - {name: 🇹🇷 Turkey, type: select, include-all: true, filter: "(?i).*(🇹🇷|土耳其|\\bTR\\b|\\bTUR\\b|Turkey)"}
-  - {name: 🇺🇳 Others, type: select, include-all: true, filter: "^((?!(🇭🇰|🇸🇬|🇨🇳|🇯🇵|🇺🇸|DIRECT|🎯 Direct)).)*$"}
+  - {name: 🇭🇰 Hong Kong, <<: *UrlTest, filter: "(?i)(🇭🇰|港|\\bHK\\b|\\bHKG\\b|Hong)", exclude-filter: "(?i)(备用|「P」|「L」|x0\\.01|x0\\.8)"}
+  - {name: 🇸🇬 Singapore, <<: *UrlTest, filter: "(?i)(🇸🇬|新加坡|\\bSG\\b|Singapore)", exclude-filter: "(?i)(x0\\.01|x0\\.8)"}
+  - {name: 🇨🇳 Taiwan, <<: *UrlTest, filter: "(?i)(🇨🇳|台|\\bTW\\b|Taiwan)", exclude-filter: "(?i)(x0\\.01|x0\\.8)"}
+  - {name: 🇯🇵 Japan, <<: *UrlTest, filter: "(?i)(🇯🇵|日本|\\bJP\\b|Japan)", exclude-filter: "(?i)(x0\\.01|x0\\.8)"}
+  - {name: 🇺🇸 USA, <<: *UrlTest, filter: "(?i)(🇺🇸|美|\\bUSA?\\b|United\\sStates)", exclude-filter: "(?i)(x0\\.01|x0\\.8)"}
+  - {name: 🇰🇷 Korea, <<: *UrlTest, filter: "(?i)(🇰🇷|韩国|\\bKR\\b|Korea)"}
+  - {name: 🇪🇺 Europe,type: select, include-all: true, filter: "(?=.*(🇩🇪|德国|\\bDE\\b|(?i)Germany|🇫🇷|法国|\\bFR\\b|(?i)France|🇮🇹|意大利|\\bIT\\b|(?i)Italy|🇪🇸|西班牙|\\bES\\b|(?i)Spain|🇬🇧|英国|\\bUK\\b|United Kingdom)).*$"}
+  - {name: 🇹🇷 Turkey,type: select, include-all: true, filter: "(?i).*(🇹🇷|土耳其|\\bTR\\b|\\bTUR\\b|Turkey)"}
+  - {name: 🇺🇳 Others,type: select, include-all: true, filter: "^((?!(🇭🇰|🇸🇬|🇨🇳|🇯🇵|🇺🇸|DIRECT|🎯 Direct)).)*$"}
   - {name: 💠 Backup, <<: *UrlTest, filter: "(?=.*备用)"}
   - {name: 🛑 AdBlock, type: select, proxies: [REJECT, 🎯 Direct, 🪁 Nodes]}
 
@@ -188,6 +193,10 @@ domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}
 rule-providers:
 
   # 规则修正
+  amend_proxy:
+    <<: *RuleSet_classical
+    url: "https://raw.githubusercontent.com/Boringahhh/ssrclash/new/clash/config/Proxy.list"
+    path: ./ruleset/amend_Proxy.list
   amend_direct:
     <<: *RuleSet_classical
     url: "https://raw.githubusercontent.com/Boringahhh/ssrclash/new/clash/config/Direct.list"
@@ -302,10 +311,10 @@ rule-providers:
     path: ./ruleset/sukkaw_ruleset/stream_ip.txt
 
   # Emby
-  SNTP:
+  Emby:
     <<: *RuleSet_classical
-    url: "https://raw.githubusercontent.com/Boringahhh/ssrclash/new/clash/config/SNTP.list"
-    path: ./ruleset/SNTP.list
+    url: "https://raw.githubusercontent.com/Boringahhh/ssrclash/new/clash/config/Emby.list"
+    path: ./ruleset/Emby.list
 
   # AIGC
   ai_non_ip:
@@ -416,6 +425,49 @@ rule-providers:
     url: https://ruleset.skk.moe/Clash/ip/china_ip.txt
     path: ./ruleset/sukkaw_ruleset/china_ip.txt
 
+
+  # DNS
+  mihomo_nameserver_policy_alibaba:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_alibaba.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/alibaba.txt
+  mihomo_nameserver_policy_tencent:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_tencent.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/tencent.txt
+  mihomo_nameserver_policy_bilibili:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_bilibili.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/bilibili.txt
+  mihomo_nameserver_policy_xiaomi:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_xiaomi.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/xiaomi.txt
+  mihomo_nameserver_policy_bytedance:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_bytedance.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/bytedance.txt
+  mihomo_nameserver_policy_baidu:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_baidu.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/baidu.txt
+  mihomo_nameserver_policy_qihoo360:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_qihoo360.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/qihoo360.txt
+  mihomo_nameserver_policy_hotspot_captive_portal:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_hotspot_captive_portal.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/hotspot_captive_portal.txt
+  mihomo_nameserver_policy_lan_without_real_ip:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_lan_without_real_ip.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/lan_without_real_ip.txt
+  mihomo_nameserver_policy_lan_with_realip:
+    <<: *RuleSet_classical
+    path: ./ruleset/sukkaw_ruleset/Internal/mihomo_nameserver_policy_lan_with_realip.txt
+    url: https://ruleset.skk.moe/Internal/mihomo_nameserver_policy/lan_with_realip.txt
+
 # 分流规则
 rules:
   # 修正
@@ -436,7 +488,7 @@ rules:
   - RULE-SET,stream_kr_non_ip,🇰🇷 Korea
   - RULE-SET,stream_eu_non_ip,🇪🇺 Europe
   - RULE-SET,stream_non_ip,📹 Global Media
-  - RULE-SET,SNTP,🎥 Emby
+  - RULE-SET,Emby,🎥 Emby
   - RULE-SET,ai_non_ip,🤖 AIGC
   - RULE-SET,apple_intelligence_non_ip,🤖 AIGC
   - RULE-SET,telegram_non_ip,💬 Telegram

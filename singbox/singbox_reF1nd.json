@@ -155,7 +155,7 @@
       {"rule_set": ["stream_kr_non_ip"], "outbound": "🇰🇷 Korea"},
       {"rule_set": ["stream_eu_non_ip"], "outbound": "🇪🇺 Europe"},
       {"rule_set": ["stream_non_ip"], "outbound": "📹 Global Media"},
-      {"rule_set": ["SNTP"], "outbound": "🎥 Emby"},
+      {"rule_set": ["Emby"], "outbound": "🎥 Emby"},
       {"rule_set": ["ai_non_ip"], "outbound": "🤖 AIGC"},
       {"rule_set": ["telegram_non_ip"], "outbound": "💬 Telegram"},
       {"rule_set": ["geosite-steamcn"], "outbound": "🎯 Direct"},
@@ -218,7 +218,7 @@
       {"tag": "stream_non_ip", "type": "remote", "format": "source", "url": "https://ruleset.skk.moe/sing-box/non_ip/stream.json"},
       {"tag": "stream_ip", "type": "remote", "format": "source", "url": "https://ruleset.skk.moe/sing-box/ip/stream.json"},
       
-      {"tag": "SNTP", "type": "remote", "format": "source", "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Boringahhh/ssrclash/new/singbox/config/SNTP.json"},
+      {"tag": "Emby", "type": "remote", "format": "source", "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Boringahhh/ssrclash/new/singbox/config/Emby.json"},
       
       {"tag": "ai_non_ip", "type": "remote", "format": "source", "url": "https://ruleset.skk.moe/sing-box/non_ip/ai.json"},
       
